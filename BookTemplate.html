@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Storybook</title>
+
+  <!--
+  ======================================================
+  STORYBOOK TEMPLATE v1
+  ------------------------------------------------------
+  SAFE TO EDIT:
+  - THEME VARIABLES (colours / font)
+  - IMAGE PATHS
+  - pages[] CONTENT
+
+  DO NOT EDIT:
+  - Layout CSS
+  - JavaScript behaviour
+  - HTML structure
+  ======================================================
+  -->
+
+  <style>
+    /* ======================================================
+       THEME ZONE – EDIT PER BOOK
+       ====================================================== */
+
+    :root{
+      /* Background */
+      --bg0:#120c0a;
+      --bg1:#1b130f;
+
+      /* Card */
+      --card: rgba(20,14,12,.88);
+      --border:rgba(255,255,255,.12);
+      --shadow: 0 12px 40px rgba(0,0,0,.55);
+
+      /* Text */
+      --text:#fbf7f2;
+      --soft:#d5c6b6;
+
+      /* Shape + font */
+      --radius:18px;
+      --font: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    /* ======================================================
+       ENGINE ZONE – DO NOT EDIT BELOW
+       ====================================================== */
+
+    html, body{
+      height:100%;
+      margin:0;
+      overflow:hidden;
+      font-family:var(--font);
+      color:var(--text);
+    }
+
+    body{
+      background:
+        radial-gradient(900px 600px at 15% 20%, rgba(255,175,120,.18), transparent 60%),
+        radial-gradient(800px 520px at 85% 75%, rgba(255,210,140,.12), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+      display:flex;
+      justify-content:center;
+      padding:14px;
+      box-sizing:border-box;
+    }
+
+    .card{
+      width:100%;
+      max-width:920px;
+      height:100%;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      position:relative;
+    }
+
+    header{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:13px;
+      color:var(--soft);
+      background: rgba(0,0,0,.10);
+    }
+
+    .body{
+      flex:1;
+      min-height:0;
+      display:flex;
+      flex-direction:column;
+      padding:14px 16px;
+    }
+
+    .panel{
+      flex:1;
+      min-height:0;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:16px;
+      overflow:hidden;
+      background: rgba(0,0,0,.18);
+      display:flex;
+      flex-direction:column;
+    }
+
+    .text{
+      flex:0 0 auto;
+      padding:16px 16px 10px 16px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:flex-start;
+      gap:10px;
+      text-align:center;
+      font-size:22px;
+      line-height:1.5;
+      letter-spacing:.2px;
+    }
+
+    .text h2{
+      margin:0;
+      font-size:26px;
+      line-height:1.2;
+    }
+
+    .text p{ margin:0; }
+
+    .imgWrap{
+      flex:1 1 auto;
+      min-height:0;
+      padding:12px 12px 14px 12px;
+      border-top:1px solid rgba(255,255,255,.10);
+      display:none;
+    }
+
+    .frame{
+      width:100%;
+      height:100%;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+
+    img.storyImg{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      object-position:center;
+      display:block;
+    }
+
+    footer{
+      display:flex;
+      justify-content:space-between;
+      padding:14px 16px;
+      border-top:1px solid var(--border);
+      background: rgba(0,0,0,.08);
+    }
+
+    button{
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.2);
+      color:var(--text);
+      padding:10px 14px;
+      border-radius:12px;
+      font-weight:800;
+      font-size:14px;
+      cursor:pointer;
+    }
+    button:disabled{ opacity:.4; cursor:not-allowed; }
+
+    .tapZone{
+      position:absolute;
+      left:0; right:0;
+      top:56px;
+      bottom:64px;
+      display:flex;
+      z-index:5;
+    }
+    .tapHalf{ width:50%; }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <div class="tapZone">
+      <div class="tapHalf" id="tapLeft"></div>
+      <div class="tapHalf" id="tapRight"></div>
+    </div>
+
+    <header>
+      <div id="pageLabel">Page 1</div>
+      <div>Tap sides to turn pages</div>
+    </header>
+
+    <div class="body">
+      <div class="panel">
+        <div class="text" id="text"></div>
+
+        <div class="imgWrap" id="imgWrap">
+          <div class="frame">
+            <img class="storyImg" id="img" alt="Illustration" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <button id="backBtn">Back</button>
+      <button id="nextBtn">Next</button>
+    </footer>
+  </div>
+
+<script>
+  /* ======================================================
+     CONTENT ZONE – EDIT PER BOOK
+     ====================================================== */
+
+  const IMG = {
+    cover:    "images/cover.png",
+    scene1:   "images/scene-1.png",
+    scene2:   "images/scene-2.png"
+    // add as many as you need
+  };
+
+  const pages = [
+    {
+      title:true,
+      lines:["BOOK TITLE","A story made just for you.","Tap next to begin."],
+      img: IMG.cover
+    },
+    {
+      lines:["First page of story text.","Short beats work best."],
+      img:null
+    }
+  ];
+
+  /* ======================================================
+     ENGINE ZONE – DO NOT EDIT BELOW
+     ====================================================== */
+
+  let idx = 0;
+  const textEl = document.getElementById("text");
+  const imgWrap = document.getElementById("imgWrap");
+  const imgEl = document.getElementById("img");
+  const pageLabel = document.getElementById("pageLabel");
+  const backBtn = document.getElementById("backBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const tapLeft = document.getElementById("tapLeft");
+  const tapRight = document.getElementById("tapRight");
+
+  function render(){
+    const p = pages[idx];
+    textEl.innerHTML = "";
+
+    if (p.title){
+      const h = document.createElement("h2");
+      h.textContent = p.lines[0];
+      textEl.appendChild(h);
+      for (let i=1;i<p.lines.length;i++){
+        const d=document.createElement("p");
+        d.textContent=p.lines[i];
+        textEl.appendChild(d);
+      }
+    } else {
+      p.lines.forEach(l=>{
+        const d=document.createElement("p");
+        d.textContent=l;
+        textEl.appendChild(d);
+      });
+    }
+
+    if (p.img){
+      imgWrap.style.display="block";
+      imgEl.src=p.img;
+    } else {
+      imgWrap.style.display="none";
+      imgEl.removeAttribute("src");
+    }
+
+    pageLabel.textContent=`Page ${idx+1} of ${pages.length}`;
+    backBtn.disabled = idx===0;
+    nextBtn.disabled = idx===pages.length-1;
+  }
+
+  function next(){ if(idx<pages.length-1){ idx++; render(); } }
+  function back(){ if(idx>0){ idx--; render(); } }
+
+  backBtn.onclick=back;
+  nextBtn.onclick=next;
+  tapLeft.onclick=back;
+  tapRight.onclick=next;
+
+  render();
+</script>
+</body>
+</html>
